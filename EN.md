@@ -15,3 +15,5 @@ The original question dates to September 2026. How close to 50 Ω can I get at 8
 Use UTF-8 CSV headers such as `f_hz,r_ohm,x_ohm`, `Frequency(kHz),Mag(Ohm),Phase(deg)`, or `f_hz,g_s,b_s`. Include a run column to average repeated measurements on the same grid. Up to 100000 rows. Positive real part required. UI frequency is in kHz, CLI frequency in Hz.
 
 Run `node sweep.js examples/piezo.csv 800000 50 E24 examples/assembled.csv > comparison.csv`, `node --test` and `node build.js` with Node 18+. The [Rev A board](BOARD.md) is an unbuilt low-level prototype. Its original file names and silkscreen remain unchanged. Native KiCad DRC, physical characterization and power ratings have not been verified. Electrical matching does not establish acoustic efficiency.
+
+**阵列配料** opens the array planner. Use [32 synthetic channels](array/examples/array.csv) or one bare sweep per device. Each channel uses a shunt inductor at the load and a series capacitor at the input. The BOM counts only designs meeting the nominal and four corner checks. Verify actual parts and the assembled network separately.

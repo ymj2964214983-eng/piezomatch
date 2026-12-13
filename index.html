@@ -3,11 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PiezoMatch · 压电超声匹配</title>
 <link rel="stylesheet" href="style.css">
-</head>
+<style>body:has(#lab[open]){overflow:hidden}header .wrap{height:auto;min-height:74px;flex-wrap:wrap;padding:10px 0}header .actions,header nav{flex-wrap:wrap}#extra{color:#056257;background:#e0f6f0}</style></head>
 <body>
 <header><div class="wrap line">
 <div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#103842"/><path d="M6 20H11L15 11L19 28L23 8L27 20H32" stroke="#74efce" stroke-width="2.3" stroke-linejoin="round" fill="none"/></svg>PiezoMatch<span>压电超声匹配</span></div>
-<nav><button id="demo">恢复示例</button><button id="manual">单点输入</button><button id="open" class="primary">↑ 导入扫频</button></nav>
+<nav><button id="extra" onclick="document.getElementById('lab').showModal()">阵列配料</button><button id="demo">恢复示例</button><button id="manual">单点输入</button><button id="open" class="primary">↑ 导入扫频</button></nav>
 </div></header>
 <main class="wrap">
 <div class="line sub"><div class="filename"><b id="kind">合成示例</b><span id="file"></span></div><span id="range"></span></div>
@@ -62,10 +62,11 @@ run,f_hz,r_ohm,x_ohm</pre>
 <p>多轮数据在一个文件中以 run 区分，频点需一一对应。按复阻抗求平均后再匹配。复测请导入同一工况下装板输入端的记录，按 Hz 数值精确对齐，不插值。测量参考面、介质、夹具及补偿状态需自行核对。</p>
 <p>点图或下方特征卡可更改工作点，会重选方案并重置手填元件。悬停只查看当前方案。谷值与峰值取整段已采样数据的极值，端点也可能命中。单点输入不能推断谐振或带宽。</p>
 </details>
-<footer>PiezoMatch v0.2.0　·　电端小信号模型　·　不推断声功率、电声效率或功率承受能力</footer>
+<footer>PiezoMatch v0.3.0　·　电端小信号模型　·　不推断声功率、电声效率或功率承受能力</footer>
 </main>
 <dialog id="dialog"><form id="single"><h2>输入单个测量点</h2><p>输入裸换能器的复阻抗。电容性电抗填负数。</p>
 <div class="controls"><label>频率 · kHz<input type="number" step="any" id="sf" required value="800"></label><label>目标 · Ω<input type="number" step="any" id="sz" required value="50"></label><label>R · Ω<input type="number" required step="any" id="sr" value="25"></label><label>X · Ω<input required type="number" step="any" id="sx" value="-10"></label></div>
 <p id="singleError"></p><nav><button type="button" id="cancel">取消</button><button class="primary">计算</button></nav></form></dialog>
 <script src="match.js"></script><script src="repeat.js"></script><script src="piezo.js"></script><script src="ui.js"></script>
+<dialog id="lab" style="width:100%;height:100%;max-width:100%;max-height:100%;padding:0;border:0;border-radius:0"><form method="dialog" style="height:48px;display:flex;align-items:center;padding:4px 3%;background:#fff"><button>← 返回 PiezoMatch</button></form><iframe title="超声换能器阵列配料" style="width:100%;height:calc(100% - 48px);border:0;display:block" src="array/index.html"></iframe></dialog>
 </body></html>

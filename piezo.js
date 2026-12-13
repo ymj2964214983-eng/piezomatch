@@ -30,11 +30,16 @@ const Piezo = (() => {
       const pair=[
         ['rx',/^(r|rs|resistance|电阻|实部)(ohm)?$/, /^(x|xs|reactance|电抗|虚部)(ohm)?$/],
         ['polar',/^(z|zs|mag|magnitude|\|z\||阻抗|阻抗模值)(ohm)?$/, /^(phase|theta|θ|相位|相角)(deg|度)$/],
+        ['rad',/^(z|zs|mag|magnitude|\|z\||阻抗|阻抗模值)(ohm)?$/, /^(phase|theta|θ|相位|相角)rad$/],
+        ['gp',/^gps$/, /^cpf$/],
         ['gb',/^(g|电导)s$/, /^(b|电纳)s$/],
         ['gbm',/^(g|电导)ms$/, /^(b|电纳)ms$/]
-      ].find(([,a,b])=>h.some(v=>a.test(v))&&h.some(v=>b.test(v)));
-      if(!pair)continue;
-      const [kind,first,second]=pair;
+      ].filter(([,a,b])=>h.some(v=>a.test(v))&&h.some(v=>b.test(v)));
+      if(!pair.length)continue;
+      if(h.includes('channel'))throw Error('不同阵元请使用阵列配料');
+      if(h.filter(k=>k==='run').length>1)throw Error('重复的 run 列');
+      if(pair.length>1)throw Error('多组阻抗列，请保留一种表示法');
+      const [kind,first,second]=pair[0];
       const unique=re=>{
         const indices=h.flatMap((v,j)=>re.test(v)?[j]:[]);
         if(indices.length!==1)throw Error('表头有重复字段，请只保留一个对应列');
@@ -56,7 +61,13 @@ const Piezo = (() => {
         if(!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/.test(id))throw Error('轮次编号无效');
         const f=readField(fields[freq])*mult;
         let r=readField(fields[a]), x=readField(fields[b]);
-        if(kind==='polar'){
+        if(kind==='gp'){
+          x*=2*Math.PI*f;
+          const d=r*r+x*x;
+          if(!d)throw Error('导纳为零');
+          [r,x]=[r/d,-x/d];
+        } else if(kind==='polar'||kind==='rad'){
+          if(kind==='rad')x*=180/Math.PI;
           if(r<0||Math.abs(x)>360)throw Error('阻抗模或角度无效');
           const rad=x*Math.PI/180;
           [r,x]=[r*Math.cos(rad),r*Math.sin(rad)];
