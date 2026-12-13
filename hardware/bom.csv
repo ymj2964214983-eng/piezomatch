@@ -1,0 +1,6 @@
+ref,role,pitch_mm,ideal_example,nominal_example
+J1,input_signal_and_return,2.54,2pin,2pin
+J2,load_signal_and_return,2.54,2pin,2pin
+P1,input_shunt,5.08,3.978873577nF,3.9nF
+S1,series,7.62,6.963028760uH,6.8uH
+P2,output_shunt,5.08,DNP,DNP

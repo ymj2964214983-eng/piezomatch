@@ -1,0 +1,11 @@
+LC Match Lab - normalized AC driving-point impedance
+* 1 A AC is a mathematical normalization. Not a physical drive setting.
+Itest 0 in AC 1
+Cp1 in 0 3.9n
+Ls1 in out 6.8u
+* R=25 ohm, X=-10 ohm at 800 kHz ONLY, represented by a series RC.
+Rload out a 25
+Cload a 0 19.894367886n
+.ac lin 3 799k 801k
+.print ac vr(in) vi(in)
+.end
