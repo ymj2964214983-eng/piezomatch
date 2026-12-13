@@ -1,13 +1,17 @@
-# LC Match Lab
+# PiezoMatch
 
-An offline L-network solver and an editable through-hole test board. The original matching question dates to **September 2026**. This is a new public design with synthetic examples, not a historical board release.
+Drop in an ultrasonic transducer or piezoceramic impedance sweep, pick a frequency, and see what a fixed set of components does across the band.
 
-[Download the Chinese-language app](https://github.com/ymj2964214983-eng/lc-match-lab/releases/latest/download/LC-Match-Lab.html) · [PCB](hardware/lc-match-lab.kicad_pcb) · [BOM](hardware/bom.csv) · [Schematic](hardware/schematic.svg) · [MIT](LICENSE)
+[Offline HTML](https://github.com/ymj2964214983-eng/piezomatch/releases/latest/download/PiezoMatch.html) · [Example](examples/piezo.csv) · [PCB](hardware/lc-match-lab.kicad_pcb) · [MIT](LICENSE)
 
-Open the HTML locally. The upper fields are frequency in kHz, positive real target impedance, load resistance and signed reactance in ohms. Choose a solution and edit the lower fields in µH or nF. P1 shunts the input, S1 is in series and P2 shunts the output. DNP leaves a shunt open. LINK closes the series path. Both ports share a return.
+The original question dates to September 2026. How close to 50 Ω can I get at 800 kHz with components I can actually find? This release combines LC Match Lab with repeated-sweep statistics from Z Repeat.
 
-At 800 kHz with a synthetic 25 − j10 Ω load and 50 Ω target, fitting P1 = 3.9 nF, S1 = 6.8 µH and leaving P2 open yields about 48.3711 + j0.9020 Ω under an ideal model. Do not infer acoustic output, power ratings or bandwidth from this result.
+1. Open the standalone file in a browser. The Chinese UI starts with synthetic single-mode Butterworth–Van Dyke data. Drag a bare-device CSV onto the page or use **导入扫频**. Use **单点输入** for an individual R + jX reading.
+2. Click the chart to design at a measured bin. Hover to inspect without redesigning. The three buttons below the plot select minimum impedance magnitude, maximum conductance and maximum magnitude. These sampled extrema can differ. They do not establish an optimum acoustic operating point.
+3. Select an ideal, E12 or E24 solution. Preferred values are a local search over three nearby values per component. P1 shunts the input, S1 is in series, P2 shunts the output. Edit the component values and constant series resistances. Tolerance checks cover nominal and endpoint combinations at the selected frequency.
+4. Use **装板复测** to compare an assembled measurement at J1 with the prediction from bare J2 data. Keep fixture and acoustic conditions consistent. Only exact frequency matches are plotted. [Synthetic comparison data](examples/assembled.csv) use 4.3 nF and 6.2 µH with 0.08 and 0.32 Ω ESR respectively.
+5. Export a CSV sweep, a parts list or a text report. All processing runs locally.
 
-Run `node cli.js 800000 25 -10 50` with Node 18+ for JSON. The CLI uses Hz and SI units. Run `node --test` for the network tests and `node build.js` for a portable HTML file. The [SPICE example](examples/nominal.cir) has not been run in a simulator.
+Use UTF-8 CSV headers such as `f_hz,r_ohm,x_ohm`, `Frequency(kHz),Mag(Ohm),Phase(deg)`, or `f_hz,g_s,b_s`. Include a run column to average repeated measurements on the same grid. Up to 100000 rows. Positive real part required. UI frequency is in kHz, CLI frequency in Hz.
 
-Rev A is an unbuilt, small-signal design. The 44 × 22 mm PCB includes pad-only footprints. Verify lead spacing, body clearances and the design rules before fabrication. The [geometry check](hardware/check.py) validates expected connections and selected distances only. No native KiCad DRC, manufacturing approval or electrical characterization has been completed.
+Run `node sweep.js examples/piezo.csv 800000 50 E24 examples/assembled.csv > comparison.csv`, `node --test` and `node build.js` with Node 18+. The [Rev A board](BOARD.md) is an unbuilt low-level prototype. Its original file names and silkscreen remain unchanged. Native KiCad DRC, physical characterization and power ratings have not been verified. Electrical matching does not establish acoustic efficiency.

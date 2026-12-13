@@ -1,30 +1,71 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LC Match Lab · 匹配网络</title>
-<link rel="stylesheet" href="style.css"></head>
-<body class="lc"><main>
-<header><b>∿　LC Match Lab</b><span>OFFLINE　/　REV A</span></header>
-<h1>单频阻抗匹配</h1>
-<p>从实测的 R 和 X 出发，比较理想匹配和手头元件的差别。</p>
-<div role="alert" id="error"></div>
-<div class="cols"><section><div class="bar"><h2>负载与目标</h2><button id="reset">恢复示例</button></div>
-<form id="form"><div class="field">
-<label>频率 / kHz<input required type="number" step="any" id="f" value="800"></label>
-<label>目标电阻 / Ω<input required type="number" step="any" id="z" value="50"></label>
-<label>负载电阻 R / Ω<input required type="number" step="any" id="r" value="25"></label>
-<label>负载电抗 X / Ω<input required type="number" step="any" id="x" value="-10"></label>
-</div><div class="bar"><small>感性 X 为正，容性 X 为负</small><button class="primary">计算方案</button></div></form></section>
-<section class="dark"><span class="tag">01　/　NETWORK</span>
-<svg viewBox="0 0 500 156" aria-label="P1 并输入，S1 串联，P2 并输出">
-<path d="M34 41H466M34 127H466M125 41V127M375 41V127" stroke="#90b4c7" stroke-width="2.2" fill="none"/>
-<g fill="#244658" stroke="#80e5c4" stroke-width="2"><rect x="87" y="65" width="76" height="38" rx="5"/><rect x="212" y="22" width="76" height="38" rx="5"/><rect x="337" y="65" width="76" height="38" rx="5"/></g>
-<g fill="#dcf7f2" font-size="17" text-anchor="middle" font-family="monospace"><text x="125" y="90">P1</text><text x="250" y="47">S1</text><text x="375" y="90">P2</text><text x="40" y="30">IN</text><text x="456" y="30">OUT</text><text x="250" y="148">GND</text></g></svg>
-<small>P1、P2 接地并联 · S1 串联 · DNP 留空 · LINK 短接</small>
-</section></div>
-<section><div class="bar"><h2>理想元件组合</h2><span class="tag" id="tag">L NETWORK</span></div>
-<div class="scroll"><table><thead><tr><th>方案</th><th>P1 并联</th><th>S1 串联</th><th>P2 并联</th><th>输入阻抗 / Ω</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PiezoMatch · 压电超声匹配</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap line">
+<div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#103842"/><path d="M6 20H11L15 11L19 28L23 8L27 20H32" stroke="#74efce" stroke-width="2.3" stroke-linejoin="round" fill="none"/></svg>PiezoMatch<span>压电超声匹配</span></div>
+<nav><button id="demo">恢复示例</button><button id="manual">单点输入</button><button id="open" class="primary">↑ 导入扫频</button></nav>
+</div></header>
+<main class="wrap">
+<div class="line sub"><div class="filename"><b id="kind">合成示例</b><span id="file"></span></div><span id="range"></span></div>
+<div id="error" role="alert" hidden></div>
+<input type="file" id="reader" accept=".csv,.txt,.tsv" hidden>
+<div class="grid"><div class="left">
+<section class="plot">
+<div class="line"><h1>换能器扫频</h1><div class="tabs" id="tabs"><button data-key="mag">阻抗</button><button data-key="phase">相位</button><button data-key="g">电导</button><button data-key="rho">反射</button></div></div>
+<div class="legend"><i></i>裸件 <i></i>匹配预测 <span id="reLegend" hidden><i></i>装板复测</span><em id="probe"></em></div>
+<canvas id="curve" tabindex="0" aria-label="点击选择匹配频点，左右方向键逐点移动"></canvas>
+<div id="readout"></div>
 </section>
-<div class="cols"><section><div class="bar"><h2>代入标称值</h2><button id="nominal">载入 800 kHz 示例</button></div><div class="controls" id="parts"></div><small>元件单位为 µH 或 nF。请按实物或备选值修改，结果会同步更新。</small></section>
-<section class="dark"><span class="tag">02　/　INPUT IMPEDANCE</span><strong id="imp"></strong><div id="metric"></div><small>理想小信号模型，不包含器件损耗、夹具与寄生参数。</small></section></div>
-<footer>内置数据为合成示例。结果仅用于单频电端分析，不代表声功率、带宽或实物额定能力。</footer></main>
-<script src="match.js"></script><script src="ui.js"></script></body></html>
+<div class="features">
+<button id="low">阻抗谷值<strong></strong><small></small></button>
+<button id="highG">电导峰值<strong></strong><small></small></button>
+<button id="high">阻抗峰值<strong></strong><small></small></button>
+</div>
+<section class="plain">
+<div class="line"><h2>同频对照</h2><button id="after">＋ 装板复测</button></div>
+<div class="scroll"><table><thead><tr><th>参考面</th><th>R + jX / Ω</th><th>相角</th><th>|Γ|</th></tr></thead><tbody id="compare"></tbody></table></div>
+<div class="line"><p id="repeat"></p><button id="remove" hidden>移除复测</button></div>
+<small id="overlap"></small>
+</section>
+</div>
+<aside class="plain">
+<div class="line"><h2>匹配方案</h2><b class="badge">L 型网络</b></div>
+<form class="controls" id="design">
+<label>工作频率 · kHz<input id="frequency" type="number" required step="any" value="800"></label>
+<label>目标电阻 · Ω<input id="target" type="number" required step="any" value="50"></label>
+<button class="primary wide">按最近采样点计算</button>
+</form>
+<div class="line"><small>元件取值</small><div class="modes" id="modes"><button data-mode="ideal">理想</button><button data-mode="E12">E12</button><button data-mode="E24">E24</button></div></div>
+<div id="solutions"></div>
+<div class="device">
+<svg viewBox="0 0 330 88" aria-label="P1 输入并联，S1 串联，P2 输出并联">
+<path d="M16 22H314M16 72H314M77 22V72M253 22V72" stroke="#659494" stroke-width="1.7" fill="none"/>
+<g fill="#fff" stroke="#248877" stroke-width="1.5"><rect x="54" y="35" width="46" height="24" rx="4"/><rect x="142" y="10" width="46" height="24" rx="4"/><rect x="230" y="35" width="46" height="24" rx="4"/></g>
+<g fill="#164b4b" font-size="13" text-anchor="middle" font-family="monospace"><text x="77" y="52">P1</text><text x="165" y="27">S1</text><text x="253" y="52">P2</text><text x="25" y="15">J1</text><text x="305" y="15">J2</text><text x="165" y="66">GND</text></g>
+</svg></div>
+<div class="line"><h3>换成手头的元件</h3><small id="partState"></small></div>
+<div class="partgrid" id="parts"><small>位号</small><small>类型</small><small>标称值</small><small>ESR · Ω</small></div>
+<label class="line tol">元件容差 ± %<input type="number" value="5" step="any" id="tol"></label>
+<div id="result"></div>
+</aside></div>
+<div class="plain bottom line"><div><h2>带走这次结果</h2><p>本地离线处理 · 预测采用固定元件扫全频段</p></div><nav><button id="export">曲线 CSV</button><button id="bom">装配表</button><button class="primary" id="report">分析报告 ↓</button></nav></div>
+<details><summary>我的文件能用吗？</summary>
+<p>导入未匹配的裸换能器阻抗。可拖放 CSV 到页面，或点「导入扫频」。支持以逗号、英文分号或制表符分隔的数字列，UTF-8 编码。示例表头如下。</p>
+<pre>f_hz,r_ohm,x_ohm
+Frequency(kHz),|Z|(Ω),Phase(°)
+频率(MHz),电导(mS),电纳(mS)
+run,f_hz,r_ohm,x_ohm</pre>
+<p>多轮数据在一个文件中以 run 区分，频点需一一对应。按复阻抗求平均后再匹配。复测请导入同一工况下装板输入端的记录，按 Hz 数值精确对齐，不插值。测量参考面、介质、夹具及补偿状态需自行核对。</p>
+<p>点图或下方特征卡可更改工作点，会重选方案并重置手填元件。悬停只查看当前方案。谷值与峰值取整段已采样数据的极值，端点也可能命中。单点输入不能推断谐振或带宽。</p>
+</details>
+<footer>PiezoMatch v0.2.0　·　电端小信号模型　·　不推断声功率、电声效率或功率承受能力</footer>
+</main>
+<dialog id="dialog"><form id="single"><h2>输入单个测量点</h2><p>输入裸换能器的复阻抗。电容性电抗填负数。</p>
+<div class="controls"><label>频率 · kHz<input type="number" step="any" id="sf" required value="800"></label><label>目标 · Ω<input type="number" step="any" id="sz" required value="50"></label><label>R · Ω<input type="number" required step="any" id="sr" value="25"></label><label>X · Ω<input required type="number" step="any" id="sx" value="-10"></label></div>
+<p id="singleError"></p><nav><button type="button" id="cancel">取消</button><button class="primary">计算</button></nav></form></dialog>
+<script src="match.js"></script><script src="repeat.js"></script><script src="piezo.js"></script><script src="ui.js"></script>
+</body></html>
